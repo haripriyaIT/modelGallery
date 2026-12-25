@@ -78,6 +78,8 @@ def predict_breast_cancer(inputs: dict[str, Any]) -> dict[str, Any]:
     scaler = load_artifact(BREAST_CANCER_SCALER_FILE)
     model = load_artifact(BREAST_CANCER_MODEL_FILE)
 
+ 
+
     X_scaled = scaler.transform(X)
     raw_pred = model.predict(X_scaled)[0]
 
@@ -106,3 +108,78 @@ def predict_breast_cancer(inputs: dict[str, Any]) -> dict[str, Any]:
         result["confidence"] = confidence
 
     return result
+
+
+def get_breast_cancer_samples(limit: int = 5) -> list[dict[str, Any]]:
+    """Return real sample records from the Breast Cancer Wisconsin dataset."""
+    from sklearn.datasets import load_breast_cancer
+
+    dataset = load_breast_cancer()
+    # Select a balanced mix of Malignant (0) and Benign (1) records
+    malignant_indices = [i for i, t in enumerate(dataset.target) if int(t) == 0]
+    benign_indices = [i for i, t in enumerate(dataset.target) if int(t) == 1]
+
+    selected_indices: list[int] = []
+    for idx_m, idx_b in zip(malignant_indices, benign_indices):
+        if len(selected_indices) < limit:
+            selected_indices.append(idx_m)
+        if len(selected_indices) < limit:
+            selected_indices.append(idx_b)
+        if len(selected_indices) >= limit:
+            break
+
+    samples: list[dict[str, Any]] = []
+    for sample_idx in selected_indices:
+        row = dataset.data[sample_idx]
+        target = int(dataset.target[sample_idx])
+        samples.append(
+            {
+                "id": int(sample_idx),
+                "actual_label": CLASS_LABELS.get(target, str(target)),
+                "inputs": {
+                    name: round(float(val), 6)
+                    for name, val in zip(BREAST_CANCER_FEATURE_NAMES, row)
+                },
+            }
+        )
+    return samples
+
+
+from sklearn.datasets import load_breast_cancer
+
+
+def generate_breast_cancer_samples():
+    dataset = load_breast_cancer()
+
+    samples = []
+
+    # 3 Malignant + 2 Benign samples
+    for class_id, count in [(0, 3), (1, 2)]:
+        class_indices = np.where(dataset.target == class_id)[0]
+
+        selected_indices = np.linspace(
+            0,
+            len(class_indices) - 1,
+            count,
+            dtype=int
+        )
+
+        for index in selected_indices:
+            row_index = class_indices[index]
+
+            features = dataset.data[row_index]
+
+            inputs = {
+                name: float(value)
+                for name, value in zip(
+                    BREAST_CANCER_FEATURE_NAMES,
+                    features
+                )
+            }
+
+            samples.append({
+                "inputs": inputs,
+                "actual_label": CLASS_LABELS[class_id]
+            })
+
+    return samples

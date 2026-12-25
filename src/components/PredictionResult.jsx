@@ -6,8 +6,14 @@ function formatCurrency(value, currency = 'USD') {
 }
 
 function ProbabilityResult({ result }) {
-  const pct = Math.round(result.probability * 100);
-  const isPositive = result.probability >= 0.5;
+  const hasProbability = typeof result.probability === 'number';
+  const hasConfidence = typeof result.confidence === 'number';
+  const pct = hasProbability ? Math.round(result.probability * 100) : null;
+  const isPositive = hasProbability
+    ? result.probability >= 0.5
+    : ['malignant', 'spam', 'phishing', 'defective'].includes(
+        String(result.label || '').toLowerCase()
+      );
   const color = isPositive ? 'from-red-500 to-rose-600' : 'from-emerald-500 to-teal-600';
   const bgColor = isPositive ? 'bg-red-500/10 border-red-500/25' : 'bg-emerald-500/10 border-emerald-500/25';
   const textColor = isPositive ? 'text-red-400' : 'text-emerald-400';
@@ -16,24 +22,28 @@ function ProbabilityResult({ result }) {
     <div className={`rounded-xl border p-6 ${bgColor} text-center`}>
       <p className="text-sm font-medium text-[#94a3b8] mb-3">Prediction</p>
       <p className={`text-3xl font-bold mb-1 ${textColor}`}>{result.label}</p>
-      <p className="text-sm text-[#64748b] mb-5">
-        Confidence: <span className="text-white font-semibold">{Math.round(result.confidence * 100)}%</span>
-      </p>
+      {hasConfidence && (
+        <p className="text-sm text-[#64748b] mb-5">
+          Confidence: <span className="text-white font-semibold">{Math.round(result.confidence * 100)}%</span>
+        </p>
+      )}
       {/* Probability bar */}
-      <div className="max-w-xs mx-auto">
-        <div className="flex justify-between text-xs text-[#64748b] mb-1.5">
-          <span>0%</span>
-          <span className="font-medium text-white">{pct}%</span>
-          <span>100%</span>
+      {hasProbability && (
+        <div className="max-w-xs mx-auto">
+          <div className="flex justify-between text-xs text-[#64748b] mb-1.5">
+            <span>0%</span>
+            <span className="font-medium text-white">{pct}%</span>
+            <span>100%</span>
+          </div>
+          <div className="h-3 bg-[#1e2d45] rounded-full overflow-hidden">
+            <div
+              className={`h-full bg-gradient-to-r ${color} rounded-full transition-all duration-1000 ease-out`}
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          <p className="text-xs text-[#64748b] mt-2">Probability of positive outcome</p>
         </div>
-        <div className="h-3 bg-[#1e2d45] rounded-full overflow-hidden">
-          <div
-            className={`h-full bg-gradient-to-r ${color} rounded-full transition-all duration-1000 ease-out`}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-        <p className="text-xs text-[#64748b] mt-2">Probability of positive outcome</p>
-      </div>
+      )}
     </div>
   );
 }

@@ -1,11 +1,13 @@
 # backend/routes/predictions.py
+import logging
+import traceback
 from typing import Any
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
-
-from services.breast_cancer import predict_breast_cancer
+from services.breast_cancer import get_breast_cancer_samples, predict_breast_cancer
 from services.model_loader import ModelLoadError, ModelNotFoundError, load_artifact
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/predict", tags=["Predictions"])
 
 
@@ -53,13 +55,23 @@ def _handle_model_error(exc: Exception) -> None:
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=str(exc),
         )
+    logger.exception("Unhandled error in prediction route")
+    traceback.print_exc()
     raise HTTPException(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        detail="Prediction inference failed due to an internal server error.",
+        detail=f"{type(exc).__name__}: {exc}",
     )
 
 
 # ── Separate Prediction Routes for the 5 Actual ML Models ─────────────────────
+
+@router.get("/breast-cancer/samples")
+def get_breast_cancer_samples_route() -> dict[str, Any]:
+    try:
+        return {"samples": get_breast_cancer_samples()}
+    except Exception as exc:
+        _handle_model_error(exc)
+
 
 @router.post("/breast-cancer")
 def predict_breast_cancer_route(payload: BreastCancerRequest) -> dict[str, Any]:

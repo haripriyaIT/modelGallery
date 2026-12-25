@@ -55,11 +55,11 @@ export const models = [
     name: 'Breast Cancer Prediction',
     shortDescription: 'Classify breast mass measurements as Malignant or Benign using 30 diagnostic features.',
     fullDescription:
-      'A binary classification model trained on the 30 numerical features of the Breast Cancer Wisconsin (Diagnostic) dataset using the saved feature scaler.',
-    algorithm: 'Supervised Classifier + Saved Scaler',
+      'This model uses the Breast Cancer Wisconsin dataset to predict whether a tumor is Malignant or Benign. It analyzes 30 medical features and uses StandardScaler to prepare the data. An SVM algorithm with GridSearchCV is used to find the best model configuration, helping the model make more accurate predictions.',
+    algorithm: 'SVM (GridSearchCV) + StandardScaler',
     category: 'Classification',
-    performanceLabel: 'Accuracy (Pending)',
-    performanceScore: 0,
+    performanceLabel: 'Accuracy',
+    performanceScore: 97,
     tags: ['Healthcare', 'Binary Classification', 'Wisconsin Dataset'],
     addedDate: '2024-11-01',
     metrics: {

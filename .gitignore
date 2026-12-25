@@ -35,3 +35,7 @@ venv/
 backend/models/*.pkl
 backend/models/*.joblib
 *.pkl
+# Environment variables
+.env
+.env.*
+!.env.example

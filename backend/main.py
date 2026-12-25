@@ -18,6 +18,8 @@ app = FastAPI(
 default_origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5174",
 ]
 env_origins = [
     origin.strip()
@@ -38,7 +40,7 @@ MODEL_REGISTRY = [
         "id": "breast-cancer",
         "name": "Breast Cancer Prediction",
         "category": "Classification",
-        "algorithm": "Supervised Classifier + Saved Scaler",
+        "algorithm": "SVM (GridSearchCV) + StandardScaler",
         "artifacts": ["breast_cancer_model.pkl", "breast_cancer_scaler.pkl"],
     },
     {
@@ -89,6 +91,58 @@ def list_models() -> list[dict]:
         }
         for m in MODEL_REGISTRY
     ]
+
+
+BREAST_CANCER_EVALUATION_METRICS = {
+    "model_id": "breast-cancer",
+    "model_name": "Breast Cancer Prediction",
+    "test_samples": 171,
+    "accuracy": 0.97,
+    "accuracy_percent": 97,
+    "class_mapping": {
+        "0": "Malignant",
+        "1": "Benign",
+    },
+    "class_distribution": {
+        "Malignant": 66,
+        "Benign": 105,
+    },
+    "classification_report": {
+        "class_0": {
+            "label": "Malignant",
+            "precision": 1.00,
+            "recall": 0.92,
+            "f1_score": 0.96,
+            "support": 66,
+        },
+        "class_1": {
+            "label": "Benign",
+            "precision": 0.95,
+            "recall": 1.00,
+            "f1_score": 0.98,
+            "support": 105,
+        },
+        "macro_avg": {
+            "precision": 0.98,
+            "recall": 0.96,
+            "f1_score": 0.97,
+        },
+        "weighted_avg": {
+            "precision": 0.97,
+            "recall": 0.97,
+            "f1_score": 0.97,
+        },
+    },
+    "confusion_matrix": [
+        [61, 5],
+        [0, 105],
+    ],
+}
+
+
+@app.get("/api/models/breast-cancer/metrics")
+def get_breast_cancer_metrics() -> dict:
+    return BREAST_CANCER_EVALUATION_METRICS
 
 
 app.include_router(predictions_router)

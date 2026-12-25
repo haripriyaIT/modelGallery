@@ -77,3 +77,57 @@ export async function fetchModels() {
 
   return response.json();
 }
+
+/**
+ * Fetch real sample data for Breast Cancer prediction.
+ */
+export async function fetchBreastCancerSamples() {
+  const baseUrl = getBaseUrl();
+
+  let response;
+  try {
+    response = await fetch(
+      `${baseUrl}/api/predict/breast-cancer/samples`
+    );
+  } catch {
+    throw new Error(
+      'Unable to reach the backend. Please ensure the FastAPI server is running.'
+    );
+  }
+
+  if (!response.ok) {
+    const message = await parseErrorMessage(
+      response,
+      'Failed to fetch sample data.'
+    );
+    throw new Error(message);
+  }
+
+  return response.json();
+}
+
+/**
+ * Fetch evaluation metrics for the Breast Cancer Prediction model.
+ */
+export async function fetchBreastCancerMetrics() {
+  const baseUrl = getBaseUrl();
+
+  let response;
+  try {
+    response = await fetch(`${baseUrl}/api/models/breast-cancer/metrics`);
+  } catch {
+    throw new Error(
+      `Unable to reach the backend at ${baseUrl}. Please ensure the FastAPI server is running.`
+    );
+  }
+
+  if (!response.ok) {
+    const message = await parseErrorMessage(
+      response,
+      'Failed to fetch Breast Cancer evaluation metrics.'
+    );
+    throw new Error(message);
+  }
+
+  return response.json();
+}
